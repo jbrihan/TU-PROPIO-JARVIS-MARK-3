@@ -1,0 +1,15 @@
+# AQUI VA LA VOZ (opcional: si lo dejas vacio, Jarvis usa la voz de Windows)
+#
+# LA VOZ DE JARVIS (espanol latino) YA VIENE PUESTA. Solo falta tu clave:
+#
+# 1. Entra a https://fish.audio y crea tu cuenta.
+# 2. Crea tu clave en la seccion de API (puede pedirte saldo).
+# 3. Pegala despues de CLAVE_FISH=
+# 4. Guarda este archivo (Archivo > Guardar) y vuelve a abrir Jarvis.
+#
+# Para usar OTRA voz, cambia el ID por el codigo que aparece al final de la
+# direccion de su pagina:  fish.audio/m/ESTE-CODIGO
+
+CLAVE_FISH=
+
+ID_DE_LA_VOZ=9427e10242274460bba061aa6a4b8df7

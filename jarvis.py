@@ -18,6 +18,7 @@ import difflib
 import unicodedata
 from dotenv import load_dotenv
 load_dotenv()  # carga las claves del archivo .env
+import config  # noqa: F401  (carga las claves pegadas en los .txt)
 
 from ears import Ears
 from voice import Voice

@@ -10,6 +10,7 @@ import time
 import threading
 from dotenv import load_dotenv
 load_dotenv()
+import config  # noqa: F401  (carga las claves pegadas en los .txt)
 
 # Interfaz a usar: "hud" = panel MARK 3 completo | "esfera" = solo la esfera
 INTERFAZ = "hud"

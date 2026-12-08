@@ -1,0 +1,11 @@
+# AQUI VA TU API DE CLAUDE (obligatoria: es el cerebro de Jarvis)
+#
+# 1. Entra a https://console.anthropic.com/ y crea tu cuenta.
+# 2. Ve a "API Keys" y crea una clave (empieza con sk-ant-).
+#    La API se paga por uso: la cuenta necesita saldo.
+# 3. Pegala despues del signo = de abajo, sin espacios.
+# 4. Guarda este archivo (Archivo > Guardar) y vuelve a abrir Jarvis.
+#
+# No compartas tu clave con nadie.
+
+CLAVE_CLAUDE=
