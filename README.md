@@ -9,15 +9,8 @@ Puede abrir programas, buscar en internet, decirte el clima, la hora y controlar
 Descargá Python 3.10+ desde https://www.python.org/downloads/
 ⚠️ En el instalador, marcá la casilla **"Add Python to PATH"**.
 
-### 2. Instalá las dependencias
-Abrí PowerShell **en esta carpeta** y ejecutá:
-
-```powershell
-pip install -r requirements.txt
-```
-
-> Si `PyAudio` da error en Windows, probá:
-> `pip install pipwin; pipwin install pyaudio`
+### 2. Instalá Jarvis
+Doble clic en **`INSTALAR.bat`** y esperá a que diga *LISTO*.
 
 ### 3. Pegá tus claves
 Abrí la carpeta **`PEGA AQUI TUS CLAVES`**. Cada archivo explica sus pasos:
