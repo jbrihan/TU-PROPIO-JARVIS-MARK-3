@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>J.A.R.V.I.S — MARK 2</title>
+<style>
+  :root{
+    --cyan:#4da6ff; --cyan-claro:#a8d8ff; --fondo:#080d18;
+    --linea:rgba(90,150,220,.10);
+    --txt-dim:#4a6a8a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--fondo);
+    font-family:'Bahnschrift','Segoe UI',sans-serif;user-select:none;cursor:none}
+
+  /* ---------- rejilla de fondo ---------- */
+  #rejilla{position:fixed;inset:0;z-index:0;
+    background-image:
+      linear-gradient(var(--linea) 1px,transparent 1px),
+      linear-gradient(90deg,var(--linea) 1px,transparent 1px);
+    background-size:38px 38px}
+  /* vinetado suave: la rejilla se apaga hacia los bordes */
+  #vineta{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse 75% 75% at 50% 50%,
+      transparent 30%,rgba(8,13,24,.55) 70%,rgba(8,13,24,.92) 100%)}
+
+  /* ---------- marcas punteadas arriba y abajo ---------- */
+  .marcas{position:fixed;left:0;right:0;height:14px;z-index:2;pointer-events:none;
+    background-image:radial-gradient(circle,rgba(120,180,240,.30) 1px,transparent 1px);
+    background-size:14px 14px;background-position:center}
+  .marcas.arriba{top:16px}
+  .marcas.abajo{bottom:16px}
+
+  /* ---------- particulas ---------- */
+  #particulas{position:fixed;inset:0;z-index:2;pointer-events:none}
+  .p{position:absolute;border-radius:50%;background:#cfe6ff}
+
+  /* ---------- nucleo (anillo + estado) ---------- */
+  /* Centrado en reposo; al responder se achica y viaja a la esquina. */
+  #nucleo{position:fixed;left:50%;top:50%;z-index:6;
+    display:flex;flex-direction:column;align-items:center;
+    transform:translate(-50%,-50%) scale(1);
+    transition:transform 1.05s cubic-bezier(.62,.02,.24,1)}
+  #nucleo.esquina{
+    transform:translate(-50%,-50%) translate(37vw,33vh) scale(.40)}
+  #anillo{width:min(52vh,520px);height:min(52vh,520px)}
+  #nucleo .estado{font-size:11px;letter-spacing:6px;color:var(--txt-dim);
+    margin-top:10px;white-space:nowrap}
+
+  /* ---------- visor: lo que ilustra la respuesta ---------- */
+  /* ---------- escritorio de widgets ---------- */
+  /* Cada widget flota por su cuenta y varios pueden convivir. */
+  #visor{position:fixed;inset:0;z-index:4;pointer-events:none;
+    opacity:0;transition:opacity .5s ease}
+  #visor.activo{opacity:1}
+
+  .wdg{position:absolute;display:none;flex-direction:column;
+    border:1px solid rgba(90,160,225,.30);
+    background:linear-gradient(158deg,rgba(16,38,70,.62),rgba(6,14,28,.78));
+    box-shadow:0 0 40px rgba(0,130,220,.16),inset 0 0 46px rgba(0,110,190,.10);
+    backdrop-filter:blur(4px);
+    clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
+    opacity:0;transform:translateY(16px) scale(.97);
+    transition:opacity .45s ease,transform .45s cubic-bezier(.3,.9,.3,1)}
+  .wdg.on{display:flex}
+  .wdg.on.vista{opacity:1;transform:none}
+  .wdg > header{display:flex;align-items:center;gap:9px;flex-shrink:0;
+    padding:9px 14px;font-size:9.5px;letter-spacing:3.4px;color:#9fd8ff;
+    border-bottom:1px solid rgba(90,160,225,.20);text-transform:uppercase}
+  .wdg > header::before{content:'';width:6px;height:6px;background:var(--cyan);
+    box-shadow:0 0 8px var(--cyan);flex-shrink:0}
+  .wdg > .cuerpo{flex:1;min-height:0;display:flex;flex-direction:column;
+    overflow:hidden}
+
+  /* posiciones fijas: asi nunca se encalabrinan entre si */
+  #w-principal{left:5vw;top:13vh;width:56vw;height:68vh}
+  #w-chat{left:5vw;top:13vh;width:22vw;height:68vh;z-index:5}
+  #w-clima{right:5vw;top:13vh;width:22vw;height:31vh}
+  #w-musica{right:5vw;bottom:16vh;width:24vw}
+  /* cuando el chat esta abierto, el principal se corre a la derecha */
+  #visor.con-chat #w-principal{left:29vw;width:40vw}
+
+  #marco{position:relative;flex:1;min-height:0;border:1px solid rgba(90,160,225,.28);
+    background:linear-gradient(160deg,rgba(20,45,80,.30),rgba(8,16,30,.55));
+    box-shadow:0 0 44px rgba(0,140,230,.16),inset 0 0 60px rgba(0,120,200,.10);
+    overflow:hidden;display:none;
+    clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
+  #marco.on{display:block}
+  #marco img,#marco iframe{width:100%;height:100%;object-fit:contain;
+    border:0;display:block;background:#04070d}
+  /* esquinas HUD del marco */
+  #marco::before,#marco::after{content:'';position:absolute;width:26px;height:26px;
+    border:2px solid var(--cyan);opacity:.75;pointer-events:none}
+  #marco::before{top:8px;right:8px;border-left:0;border-bottom:0}
+  #marco::after{bottom:8px;left:8px;border-right:0;border-top:0}
+
+  /* ---------- galeria de imagenes ---------- */
+  /* cuadricula en 3D: los cuadros forman una pared curva flotante */
+  #galeria{display:none;flex:1;min-height:0;grid-template-columns:repeat(3,1fr);
+    grid-auto-rows:1fr;gap:18px;
+    perspective:1500px;perspective-origin:50% 45%;
+    transform-style:preserve-3d}
+  #galeria.on{display:grid}
+  #galeria.dos{grid-template-columns:repeat(2,1fr)}
+  /* cada imagen con marco tecnologico: bisel, corchetes, escaneo y numero */
+  .g-item{position:relative;overflow:hidden;min-height:0;
+    border:1px solid rgba(90,160,225,.34);background:rgba(8,20,38,.6);
+    box-shadow:0 0 26px rgba(0,140,230,.16),inset 0 0 40px rgba(0,110,190,.14);
+    clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);
+    transform-style:preserve-3d;
+    /* entra desde el fondo, girada; --gy la fija el JS segun su columna */
+    opacity:0;transform:translateZ(-320px) rotateY(var(--gy,0deg)) scale(.9);
+    transition:opacity .7s ease,transform .9s cubic-bezier(.22,.9,.28,1)}
+  .g-item.vista{opacity:1;
+    transform:translateZ(0) rotateY(var(--gy,0deg)) rotateX(var(--gx,0deg));
+    animation:flotar 7s ease-in-out infinite alternate}
+  @keyframes flotar{
+    from{transform:translateZ(0)   rotateY(var(--gy,0deg)) rotateX(var(--gx,0deg)) translateY(0)}
+    to  {transform:translateZ(26px) rotateY(var(--gy,0deg)) rotateX(var(--gx,0deg)) translateY(-9px)}}
+  .g-item img{width:100%;height:100%;object-fit:cover;display:block;
+    filter:saturate(1.08) contrast(1.06) brightness(.96)}
+  /* tinte azulado para integrarlas al HUD */
+  .g-item::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(160deg,rgba(0,130,220,.16),transparent 55%),
+               radial-gradient(ellipse at 50% 120%,rgba(0,90,170,.34),transparent 62%)}
+  .g-item .cap{position:absolute;left:0;right:0;bottom:0;z-index:3;
+    padding:9px 11px 8px;font-size:9.5px;letter-spacing:2px;color:#d6ecff;
+    text-transform:uppercase;line-height:1.35;
+    background:linear-gradient(transparent,rgba(3,9,20,.94))}
+  .g-item .num{position:absolute;top:8px;left:10px;z-index:3;
+    font-family:Consolas,monospace;font-size:10px;letter-spacing:2px;
+    color:var(--cyan);text-shadow:0 0 8px rgba(0,180,255,.8)}
+  /* corchetes en las esquinas */
+  .g-item .esq{position:absolute;width:16px;height:16px;z-index:3;
+    border:1.6px solid rgba(120,205,255,.85);pointer-events:none;
+    filter:drop-shadow(0 0 5px rgba(0,180,255,.7))}
+  .g-item .e1{top:7px;right:7px;border-left:0;border-bottom:0}
+  .g-item .e2{bottom:7px;left:7px;border-right:0;border-top:0}
+  /* linea de escaneo que recorre la imagen al aparecer */
+  .g-item .scan{position:absolute;left:0;right:0;height:2px;z-index:2;
+    background:linear-gradient(90deg,transparent,rgba(140,220,255,.9),transparent);
+    box-shadow:0 0 14px rgba(0,190,255,.9);
+    animation:escanear 2.6s ease-in-out 2}
+  @keyframes escanear{0%{top:-2%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:102%;opacity:0}}
+  @keyframes surge{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+
+  /* ---------- tarjetas ---------- */
+  #tarjetas{display:none;flex:1;min-height:0;overflow:auto;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    grid-auto-rows:min-content;gap:13px;align-content:start;padding-right:4px}
+  #tarjetas.on{display:grid}
+  .t-item{padding:15px 17px;border:1px solid rgba(90,160,225,.28);
+    background:linear-gradient(155deg,rgba(24,52,92,.42),rgba(8,16,30,.55));
+    box-shadow:inset 0 0 34px rgba(0,120,200,.10);position:relative;
+    clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);
+    animation:surge .45s ease both}
+  .t-item::before{content:'';position:absolute;left:0;top:13px;bottom:13px;
+    width:2px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .t-item h3{font-size:12.5px;letter-spacing:2.6px;color:#9fd8ff;
+    font-weight:600;text-transform:uppercase;margin-bottom:8px;line-height:1.35}
+  .t-item p{font-size:14px;line-height:1.55;color:#cfe4f6}
+
+  /* ---------- mapa de relieve 3D ---------- */
+  #mapa{display:none;position:relative;flex:1;min-height:0;overflow:hidden;
+    border:1px solid rgba(90,160,225,.28);background:#040a16;
+    box-shadow:0 0 44px rgba(0,140,230,.18),inset 0 0 70px rgba(0,110,190,.14);
+    clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);
+    animation:surge .5s ease both}
+  #mapa.on{display:block}
+  #mapa3d{width:100%;height:100%;display:block}
+  #marcadores{position:absolute;inset:0;pointer-events:none}
+  /* fotos orbitando el relieve, ancladas a puntos 3D */
+  #orbitas3d{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .foto3d{position:absolute;width:186px;transform-origin:50% 50%;
+    opacity:0;transition:opacity .8s ease}
+  .foto3d.vista{opacity:1}
+  .foto3d .cuadro{position:relative;overflow:hidden;
+    border:1px solid rgba(120,205,255,.55);background:rgba(6,18,36,.9);
+    box-shadow:0 0 26px rgba(0,160,255,.45),inset 0 0 22px rgba(0,120,210,.3);
+    clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
+  .foto3d img{width:100%;height:104px;object-fit:cover;display:block;
+    filter:saturate(1.1) contrast(1.08) brightness(.92)}
+  .foto3d .cuadro::after{content:'';position:absolute;inset:0;
+    background:linear-gradient(165deg,rgba(0,150,255,.24),transparent 60%)}
+  .foto3d em{display:block;font-style:normal;font-size:8.5px;letter-spacing:1.6px;
+    color:#cfe9ff;padding:5px 7px;text-transform:uppercase;
+    background:rgba(4,12,26,.92);white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  .foto3d .hilo{position:absolute;left:50%;top:100%;width:1px;height:26px;
+    background:linear-gradient(rgba(0,190,255,.85),transparent)}
+  .mk{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;
+    opacity:0;transition:opacity .5s ease}
+  .mk.vista{opacity:1}
+  .mk i{display:block;width:1px;height:34px;margin:0 auto;
+    background:linear-gradient(transparent,var(--cyan));
+    box-shadow:0 0 7px rgba(0,190,255,.9)}
+  .mk b{display:block;font-size:10px;letter-spacing:2.4px;font-weight:600;
+    color:#dff1ff;padding:4px 9px;text-transform:uppercase;
+    border:1px solid rgba(120,205,255,.55);background:rgba(6,18,36,.86);
+    box-shadow:0 0 16px rgba(0,150,240,.35)}
+  .mk.foco b{color:#062033;background:rgba(150,225,255,.92);
+    border-color:#bfe9ff;box-shadow:0 0 24px rgba(90,210,255,.75)}
+  .mk s{display:block;width:7px;height:7px;margin:2px auto 0;
+    background:var(--cyan);text-decoration:none;transform:rotate(45deg);
+    box-shadow:0 0 10px var(--cyan)}
+  #mapa-info{position:absolute;left:18px;bottom:16px;z-index:4;
+    font-family:Consolas,monospace;font-size:10px;letter-spacing:2px;
+    color:rgba(159,216,255,.75);line-height:1.7}
+  #mapa-info b{color:#cfe9ff;font-weight:600}
+
+  /* ---------- widget de clima ---------- */
+  #clima{display:none;flex:1;min-height:0;padding:26px 32px;
+    border:1px solid rgba(90,160,225,.26);
+    background:linear-gradient(155deg,rgba(24,52,92,.34),rgba(8,16,30,.55));
+    box-shadow:inset 0 0 70px rgba(0,120,200,.10);
+    flex-direction:column;justify-content:center;
+    clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);
+    animation:surge .5s ease both}
+  #clima.on{display:flex}
+  #clima .ciudad{font-size:12px;letter-spacing:6px;color:#8fc4ee}
+  #clima .fila{display:flex;align-items:center;gap:26px;margin:14px 0 22px}
+  #clima .grados{font-size:76px;font-weight:600;line-height:1;color:#eaf6ff;
+    text-shadow:0 0 34px rgba(0,180,255,.45)}
+  #clima .desc{font-size:16px;letter-spacing:2px;color:#a8d8ff;
+    text-transform:uppercase}
+  #clima .detalles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+    padding-top:18px;border-top:1px solid rgba(90,160,225,.20)}
+  #clima .detalles div{text-align:center}
+  #clima .detalles b{display:block;font-size:19px;color:#dcefff;font-weight:600}
+  #clima .detalles span{font-size:9.5px;letter-spacing:2.4px;color:#7ba6cc}
+
+  #panel-datos{display:none;flex:1;min-height:0;overflow:auto;padding:22px 26px;
+    border:1px solid rgba(90,160,225,.25);
+    background:linear-gradient(160deg,rgba(20,45,80,.26),rgba(8,16,30,.5));
+    box-shadow:inset 0 0 60px rgba(0,120,200,.09)}
+  #panel-datos.on{display:block}
+  #panel-datos h2{font-size:13px;letter-spacing:5px;color:var(--cyan);
+    font-weight:600;padding-bottom:10px;margin-bottom:14px;
+    border-bottom:1px solid rgba(90,160,225,.22)}
+  #panel-datos p{font-size:16px;line-height:1.85;color:#cfe4f6;
+    letter-spacing:.4px}
+
+  /* ---------- widget de conversacion ---------- */
+  #chat-hist{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;
+    font-family:Consolas,monospace;font-size:11.5px;line-height:1.65}
+  #chat-hist p{margin-bottom:11px;animation:entra .4s ease both}
+  #chat-hist .yo{color:#7fe9d0}
+  #chat-hist .yo::before{content:'$ ';opacity:.6}
+  #chat-hist .el{color:#a8d8ff}
+  #chat-hist .el::before{content:'> ';opacity:.6;color:var(--cyan)}
+  #chat-pie{flex-shrink:0;padding:9px 16px;font-size:11px;font-style:italic;
+    color:rgba(120,170,215,.55);border-top:1px solid rgba(90,160,225,.18)}
+  @keyframes entra{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+
+  /* ---------- widget de musica (YouTube) ---------- */
+  #musica-caja{display:flex;gap:12px;padding:13px 14px;align-items:center}
+  #musica-caja iframe{width:132px;height:78px;border:0;flex-shrink:0;
+    background:#04070d}
+  #musica-datos{min-width:0;flex:1}
+  #musica-datos b{display:block;font-size:12.5px;color:#dff1ff;font-weight:600;
+    line-height:1.35;overflow:hidden;text-overflow:ellipsis;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  #musica-datos span{display:block;font-size:9.5px;letter-spacing:2.4px;
+    color:var(--cyan);margin-top:6px}
+  #musica-barra{height:2px;background:rgba(255,255,255,.10);margin-top:9px;
+    overflow:hidden}
+  #musica-barra i{display:block;height:100%;width:35%;background:var(--cyan);
+    box-shadow:0 0 8px var(--cyan);animation:avanza 26s linear infinite}
+  @keyframes avanza{from{width:0}to{width:100%}}
+
+  /* ---------- dock inferior ---------- */
+  #dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    z-index:7;display:flex;align-items:center;gap:7px;padding:7px 11px;
+    border:1px solid rgba(90,160,225,.22);background:rgba(6,14,28,.72);
+    backdrop-filter:blur(6px);
+    clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);
+    opacity:0;transition:opacity .6s ease}
+  #dock.visible{opacity:1}
+  .dk{width:33px;height:33px;display:grid;place-items:center;position:relative;
+    border:1px solid transparent;transition:.22s}
+  .dk svg{width:16px;height:16px;stroke:rgba(140,185,225,.5);fill:none;
+    stroke-width:1.6;transition:.22s}
+  .dk.encendido{border-color:rgba(90,190,255,.55);
+    background:rgba(0,150,255,.14)}
+  .dk.encendido svg{stroke:var(--cyan);
+    filter:drop-shadow(0 0 6px rgba(0,190,255,.9))}
+  .dk.encendido::after{content:'';position:absolute;bottom:-4px;left:50%;
+    transform:translateX(-50%);width:4px;height:4px;border-radius:50%;
+    background:var(--cyan);box-shadow:0 0 7px var(--cyan)}
+  #dock .sep{width:1px;height:19px;background:rgba(90,160,225,.22)}
+
+  .cmd{position:fixed;bottom:66px;left:50%;transform:translateX(-50%);z-index:5;
+    font-size:12px;letter-spacing:1px;color:rgba(120,170,215,.5);
+    font-style:italic;min-height:18px;max-width:55vw;text-align:center}
+
+  .salir{position:fixed;bottom:22px;right:22px;font-size:8px;letter-spacing:3px;
+    color:rgba(74,106,138,.45);z-index:4}
+</style>
+</head>
+<body>
+
+<div id="rejilla"></div>
+<div id="vineta"></div>
+<div class="marcas arriba"></div>
+<div class="marcas abajo"></div>
+<div id="particulas"></div>
+
+<div id="visor">
+
+  <!-- widget principal: mapa / galeria / tarjetas / imagen / datos -->
+  <section class="wdg" id="w-principal">
+    <header><span id="etiqueta">VISOR</span></header>
+    <div class="cuerpo">
+      <div id="marco"></div>
+      <div id="galeria"></div>
+      <div id="tarjetas"></div>
+      <div id="mapa">
+        <canvas id="mapa3d"></canvas>
+        <div id="orbitas3d"></div>
+        <div id="marcadores"></div>
+        <div id="mapa-info"></div>
+      </div>
+      <div id="panel-datos"><h2></h2><p></p></div>
+    </div>
+  </section>
+
+  <!-- conversacion -->
+  <section class="wdg" id="w-chat">
+    <header>CONVERSACIÓN</header>
+    <div class="cuerpo">
+      <div id="chat-hist"></div>
+      <div id="chat-pie">escuchando...</div>
+    </div>
+  </section>
+
+  <!-- clima -->
+  <section class="wdg" id="w-clima">
+    <header>CONDICIONES</header>
+    <div class="cuerpo">
+      <div id="clima">
+        <div class="ciudad"></div>
+        <div class="fila"><div class="grados"></div><div class="desc"></div></div>
+        <div class="detalles">
+          <div><b class="d-sens"></b><span>SENSACIÓN</span></div>
+          <div><b class="d-hum"></b><span>HUMEDAD</span></div>
+          <div><b class="d-vie"></b><span>VIENTO</span></div>
+          <div><b class="d-llu"></b><span>LLUVIA</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- musica (YouTube) -->
+  <section class="wdg" id="w-musica">
+    <header>REPRODUCIENDO</header>
+    <div class="cuerpo">
+      <div id="musica-caja">
+        <iframe id="musica-video" allow="autoplay; encrypted-media"></iframe>
+        <div id="musica-datos">
+          <b id="musica-titulo"></b>
+          <span>YOUTUBE</span>
+          <div id="musica-barra"><i></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- dock: muestra que widgets estan abiertos -->
+<div id="dock">
+  <div class="dk" data-w="principal" title="Visor"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="1.5"/><path d="M8 21h8"/></svg></div>
+  <div class="dk" data-w="chat" title="Conversación"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
+  <div class="dk" data-w="clima" title="Clima"><svg viewBox="0 0 24 24"><path d="M6 17a4 4 0 0 1 .6-8 5.5 5.5 0 0 1 10.5 1.5A3.5 3.5 0 0 1 17 17z"/></svg></div>
+  <div class="dk" data-w="musica" title="Música"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></div>
+  <span class="sep"></span>
+  <div class="dk" data-w="mic" title="Hablar (espacio)"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 4v16M15 7v10M19 10v4M22 12h-1"/></svg></div>
+</div>
+
+<div id="nucleo">
+  <svg id="anillo" viewBox="0 0 400 400"></svg>
+  <div class="estado" id="estado-txt">INICIANDO</div>
+</div>
+
+<div class="cmd" id="cmd"></div>
+<div class="salir">ESC PARA SALIR · ESPACIO PARA HABLAR</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const $=id=>document.getElementById(id);
+
+/* ================= ANILLO CENTRAL ================= */
+const SVG=$('anillo'), CX=200, CY=200, R=118;
+let gRota, anilloPrincipal, brilloExt, textoCentro, gPulsos=[];
+
+(function(){
+  const defs=el('defs',{});
+  defs.innerHTML=`
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="6" result="b1"/>
+      <feGaussianBlur stdDeviation="16" result="b2"/>
+      <feMerge>
+        <feMergeNode in="b2"/><feMergeNode in="b1"/>
+        <feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glowSuave" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="halo">
+      <stop offset="0%"  stop-color="#4da6ff" stop-opacity="0"/>
+      <stop offset="62%" stop-color="#4da6ff" stop-opacity="0"/>
+      <stop offset="84%" stop-color="#4da6ff" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#4da6ff" stop-opacity="0"/>
+    </radialGradient>`;
+  SVG.appendChild(defs);
+
+  // resplandor difuso alrededor del anillo
+  brilloExt = el('circle',{cx:CX,cy:CY,r:190,fill:'url(#halo)'});
+  SVG.appendChild(brilloExt);
+
+  // ondas que salen del anillo cuando hay energia
+  for(let i=0;i<3;i++){
+    const c=el('circle',{cx:CX,cy:CY,r:R,fill:'none',stroke:'#4da6ff',
+      'stroke-width':1.2,'stroke-opacity':0});
+    SVG.appendChild(c); gPulsos.push(c);
+  }
+
+  // aro fino exterior
+  SVG.appendChild(el('circle',{cx:CX,cy:CY,r:R+13,fill:'none',stroke:'#4da6ff',
+    'stroke-width':1,'stroke-opacity':.16}));
+
+  // ANILLO PRINCIPAL (el que brilla)
+  anilloPrincipal = el('circle',{cx:CX,cy:CY,r:R,fill:'none',stroke:'#9fd4ff',
+    'stroke-width':3.4,filter:'url(#glow)'});
+  SVG.appendChild(anilloPrincipal);
+
+  // aro fino interior
+  SVG.appendChild(el('circle',{cx:CX,cy:CY,r:R-11,fill:'none',stroke:'#4da6ff',
+    'stroke-width':1,'stroke-opacity':.20}));
+
+  // capa que gira: arcos de acento y marcas
+  gRota = el('g',{filter:'url(#glowSuave)'});
+  const arco=(r,a0,a1,w,op)=>{
+    const p=(ang,rr)=>[CX+Math.cos(ang*Math.PI/180)*rr, CY+Math.sin(ang*Math.PI/180)*rr];
+    const [x0,y0]=p(a0,r), [x1,y1]=p(a1,r);
+    const grande=(a1-a0)>180?1:0;
+    return el('path',{d:`M${x0} ${y0} A${r} ${r} 0 ${grande} 1 ${x1} ${y1}`,
+      fill:'none',stroke:'#a8d8ff','stroke-width':w,'stroke-opacity':op,
+      'stroke-linecap':'round'});
+  };
+  gRota.appendChild(arco(R+13, -46, -14, 2.6, .85));
+  gRota.appendChild(arco(R+13, 134, 166, 2.6, .85));
+  gRota.appendChild(arco(R-11,  38,  62, 1.8, .45));
+  gRota.appendChild(arco(R-11, 218, 242, 1.8, .45));
+  SVG.appendChild(gRota);
+
+  // marcas finas alrededor
+  const gMarcas=el('g',{});
+  for(let i=0;i<60;i++){
+    const a=i*6*Math.PI/180, r0=R+20, L=(i%5===0)?5:2.5;
+    gMarcas.appendChild(el('line',{
+      x1:CX+Math.cos(a)*r0, y1:CY+Math.sin(a)*r0,
+      x2:CX+Math.cos(a)*(r0+L), y2:CY+Math.sin(a)*(r0+L),
+      stroke:'#4da6ff','stroke-width':1,'stroke-opacity':i%5===0?.35:.16}));
+  }
+  SVG.appendChild(gMarcas);
+
+  // version, pequena y arriba del nombre
+  const version = el('text',{x:CX,y:CY-26,'text-anchor':'middle',
+    'dominant-baseline':'central','font-family':'Bahnschrift,Segoe UI,sans-serif',
+    'font-size':9,'letter-spacing':5,fill:'#7fb4e0','fill-opacity':.75});
+  version.textContent='MARK 2';
+  SVG.appendChild(version);
+
+  // nombre en el centro del anillo
+  textoCentro = el('text',{x:CX,y:CY+2,'text-anchor':'middle',
+    'dominant-baseline':'central','font-family':'Bahnschrift,Segoe UI,sans-serif',
+    'font-size':20,'letter-spacing':4,fill:'#dcefff',filter:'url(#glowSuave)'});
+  textoCentro.textContent='J.A.R.V.I.S';
+  SVG.appendChild(textoCentro);
+})();
+
+/* ================= PARTICULAS ================= */
+const parts=[];
+(function(){
+  const cont=$('particulas');
+  for(let i=0;i<46;i++){
+    const d=document.createElement('div');
+    d.className='p';
+    const s=Math.random()*2+.8;
+    d.style.width=d.style.height=s+'px';
+    cont.appendChild(d);
+    parts.push({el:d, x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+      vx:(Math.random()-.5)*.18, vy:-(Math.random()*.22+.04),
+      b:Math.random()*.4+.15});
+  }
+})();
+
+/* ================= ESTADO Y BUCLE ================= */
+// 'saludando' e 'iniciando' hablan/trabajan pero NO mueven el anillo: son el
+// arranque y los saludos, donde no hay nada que ilustrar todavia.
+const ETIQ={dormido:'EN ESPERA',escuchando:'ESCUCHANDO',
+            pensando:'PROCESANDO',hablando:'RESPONDIENDO',
+            saludando:'',iniciando:'INICIANDO'};
+const ENER={dormido:.10,escuchando:.45,pensando:.65,hablando:.95,
+            saludando:.95,iniciando:.55};
+let energiaObj=.10, energia=.10, nivel=0, nivelSuave=0, t0=performance.now();
+
+function bucle(){
+  const t=(performance.now()-t0)/1000;
+  energia += (energiaObj-energia)*.06;
+  nivelSuave += (nivel-nivelSuave)*.30;
+  const E=Math.min(1, energia + nivelSuave*.75);
+
+  // respiracion del anillo
+  const pulso = 1 + .012*Math.sin(t*1.9) + .022*E*Math.sin(t*5.2);
+  SVG.style.transform=`scale(${pulso})`;
+
+  anilloPrincipal.setAttribute('stroke-width', 2.6 + 2.6*E);
+  anilloPrincipal.setAttribute('stroke-opacity', .72 + .28*E);
+  brilloExt.setAttribute('opacity', .35 + .65*E);
+  textoCentro.setAttribute('opacity', .70 + .30*E);
+
+  gRota.setAttribute('transform',
+    `rotate(${t*(11 + 26*E)} ${CX} ${CY})`);
+
+  // ondas expansivas (solo cuando hay energia)
+  gPulsos.forEach((c,i)=>{
+    const fase=((t*(.34+.5*E) + i/gPulsos.length) % 1);
+    c.setAttribute('r', R + fase*88);
+    c.setAttribute('stroke-opacity', (1-fase)*.55*E);
+  });
+
+  // particulas flotando
+  for(const p of parts){
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.y<-6){ p.y=innerHeight+6; p.x=Math.random()*innerWidth; }
+    if(p.x<-6) p.x=innerWidth+6;
+    if(p.x>innerWidth+6) p.x=-6;
+    p.el.style.transform=`translate(${p.x}px,${p.y}px)`;
+    p.el.style.opacity = p.b*(.55+.75*E);
+  }
+
+  requestAnimationFrame(bucle);
+}
+bucle();
+
+/* ================= MAPA DE RELIEVE 3D ================= */
+// Terreno real: la altura sale de los tiles de elevacion (formato Terrarium,
+// donde el color codifica los metros). Se decodifica aca y se hornea en la
+// malla, asi no dependemos de leer texturas en el vertex shader.
+const Mapa = (function(){
+  const cv=$('mapa3d'); let gl=null, prog=null, bufs=null, tex=null;
+  let anim=null, alturas=null, N=128, datos=null, marcas=[];
+  let fotos=[], ultimoMVP=null;
+
+  const VS=`attribute vec3 aPos; attribute vec2 aUV; attribute vec3 aNor;
+    uniform mat4 uMVP;
+    varying vec2 vUV; varying float vAlt; varying vec3 vNormal;
+    void main(){ vUV=aUV; vAlt=aPos.y; vNormal=aNor;
+                 gl_Position=uMVP*vec4(aPos,1.0); }`;
+
+  const FS=`precision mediump float;
+    uniform sampler2D uTex; uniform float uMaxAlt; uniform float uTiempo;
+    varying vec2 vUV; varying float vAlt; varying vec3 vNormal;
+    void main(){
+      float h=clamp(vAlt/max(uMaxAlt,0.001),0.0,1.0);
+
+      // HOLOGRAMA: el color lo manda la ALTURA, no el mapa.
+      vec3 valle=vec3(.02,.10,.26), medio=vec3(.05,.42,.85), cima=vec3(.62,.95,1.0);
+      vec3 col = h<0.5 ? mix(valle,medio,h*2.0) : mix(medio,cima,(h-0.5)*2.0);
+
+      // relieve por iluminacion: hace que se VEA el volumen
+      vec3 luz=normalize(vec3(-0.5,0.75,0.45));
+      float dif=max(dot(normalize(vNormal),luz),0.0);
+      col*= .45+.75*dif;
+      // borde de silueta encendido
+      float borde=1.0-abs(normalize(vNormal).y);
+      col+=vec3(.15,.55,1.0)*pow(borde,3.0)*.55;
+
+      // curvas de nivel bien marcadas (topografico)
+      float niv=abs(fract(h*22.0)*2.0-1.0);
+      col+=vec3(.35,.80,1.0)*smoothstep(.80,1.0,niv)*.45;
+
+      // rejilla de coordenadas sobre el terreno
+      vec2 g=abs(fract(vUV*28.0)-0.5);
+      float rej=1.0-smoothstep(0.0,.03,min(g.x,g.y));
+      col+=vec3(.25,.70,1.0)*rej*.30;
+
+      // barrido horizontal que recorre el relieve
+      float scan=smoothstep(.985,1.0,sin((vUV.y*3.0-uTiempo*0.35)*3.1416));
+      col+=vec3(.5,.9,1.0)*scan*.45;
+
+      // detalle del mapa real, apenas insinuado
+      float lum=dot(texture2D(uTex,vUV).rgb,vec3(.299,.587,.114));
+      col+=vec3(.10,.30,.55)*lum*.22;
+
+      gl_FragColor=vec4(col,1.0);
+    }`;
+
+  function compilar(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);
+    gl.compileShader(o);
+    if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));
+    return o;}
+
+  // --- matrices ---
+  function mult(a,b){const r=new Float32Array(16);
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;
+      for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k]; r[i*4+j]=s;} return r;}
+  function perspectiva(f,asp,n,l){const t=1/Math.tan(f/2);
+    return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(l+n)/(n-l),-1, 0,0,2*l*n/(n-l),0]);}
+  function mirar(o,c,up){
+    const z=norm(resta(o,c)), x=norm(cruz(up,z)), y=cruz(z,x);
+    return new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
+      -pto(x,o),-pto(y,o),-pto(z,o),1]);}
+  const resta=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const cruz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const pto=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  function norm(v){const l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l];}
+
+  // Junta los tiles de un bloque en un solo lienzo
+  function componer(tiles,lado,px){
+    return new Promise(res=>{
+      const c=document.createElement('canvas'); c.width=c.height=px;
+      const ctx=c.getContext('2d',{willReadFrequently:true});
+      ctx.fillStyle='#0a1424'; ctx.fillRect(0,0,px,px);
+      const paso=px/lado; let faltan=tiles.length;
+      if(!faltan) return res(c);
+      tiles.forEach(t=>{
+        const im=new Image();
+        im.onload=im.onerror=()=>{
+          try{ ctx.drawImage(im,t.i*paso,t.j*paso,paso,paso); }catch(e){}
+          if(--faltan===0) res(c);
+        };
+        im.src=t.img;
+      });
+    });
+  }
+
+  async function cargar(d){
+    datos=d;
+    const lienzoElev=await componer(d.elevacion,d.lado,512);
+    const lienzoTex =await componer(d.textura ,d.lado,512);
+
+    // Terrarium: altura en metros = R*256 + G + B/256 - 32768
+    const px=lienzoElev.getContext('2d',{willReadFrequently:true})
+             .getImageData(0,0,512,512).data;
+    alturas=new Float32Array(N*N); let mn=1e9,mx=-1e9;
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+      const sx=Math.min(511,Math.round(i/(N-1)*511)),
+            sy=Math.min(511,Math.round(j/(N-1)*511)), o=(sy*512+sx)*4;
+      const h=px[o]*256+px[o+1]+px[o+2]/256-32768;
+      alturas[j*N+i]=h; if(h<mn)mn=h; if(h>mx)mx=h;
+    }
+    d.altMin=mn; d.altMax=mx;
+
+    // malla con la altura ya incorporada. Relieve exagerado a proposito:
+    // a escala real las montanas casi no se notan desde lejos.
+    const rango=Math.max(1,mx-mn), relieve=1.05;
+    const alt=(i,j)=>(alturas[Math.min(N-1,Math.max(0,j))*N+
+                              Math.min(N-1,Math.max(0,i))]-mn)/rango*relieve;
+    const vert=[], uv=[], nor=[], idx=[];
+    const paso=2/(N-1);
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+      const u=i/(N-1), v=j/(N-1);
+      vert.push((u-.5)*2, alt(i,j), (v-.5)*2);
+      uv.push(u,v);
+      // normal por diferencias: es lo que da la sensacion de volumen
+      const dx=alt(i+1,j)-alt(i-1,j), dz=alt(i,j+1)-alt(i,j-1);
+      const nx=-dx, ny=2*paso, nz=-dz;
+      const L=Math.hypot(nx,ny,nz)||1;
+      nor.push(nx/L, ny/L, nz/L);
+    }
+    for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){
+      const a=j*N+i;
+      idx.push(a,a+1,a+N, a+1,a+N+1,a+N);
+    }
+
+    // preserveDrawingBuffer: deja el lienzo legible despues de dibujar
+    // (util para capturas y para verificar que el render salio bien).
+    gl=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:true});
+    prog=gl.createProgram();
+    gl.attachShader(prog,compilar(gl.VERTEX_SHADER,VS));
+    gl.attachShader(prog,compilar(gl.FRAGMENT_SHADER,FS));
+    gl.linkProgram(prog); gl.useProgram(prog);
+
+    const nuevo=(dat,tipo,Arr)=>{const b=gl.createBuffer();
+      gl.bindBuffer(tipo,b); gl.bufferData(tipo,new Arr(dat),gl.STATIC_DRAW); return b;};
+    bufs={v:nuevo(vert,gl.ARRAY_BUFFER,Float32Array),
+          u:nuevo(uv,gl.ARRAY_BUFFER,Float32Array),
+          nr:nuevo(nor,gl.ARRAY_BUFFER,Float32Array),
+          i:nuevo(idx,gl.ELEMENT_ARRAY_BUFFER,Uint16Array), n:idx.length};
+
+    tex=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,lienzoTex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.enable(gl.DEPTH_TEST);
+
+    prepararMarcas(d, mn, rango, relieve);
+    prepararFotos(d);
+    if(anim) cancelAnimationFrame(anim);
+    dibujar(performance.now());
+  }
+
+  function alturaEn(u,v){
+    const i=Math.min(N-1,Math.max(0,Math.round(u*(N-1)))),
+          j=Math.min(N-1,Math.max(0,Math.round(v*(N-1))));
+    return alturas[j*N+i];
+  }
+
+  function prepararMarcas(d,mn,rango,relieve){
+    const cont=$('marcadores'); cont.innerHTML=''; marcas=[];
+    const lista=[{nombre:d.nombre,u:d.px,v:d.py,foco:true}]
+      .concat((d.marcadores||[]).map(m=>({nombre:m.nombre,u:m.u,v:m.v})));
+    lista.forEach((m,k)=>{
+      if(m.u<0||m.u>1||m.v<0||m.v>1) return;
+      const el=document.createElement('div');
+      el.className='mk'+(m.foco?' foco':'');
+      el.innerHTML='<b></b><s></s><i></i>';
+      el.querySelector('b').textContent=m.nombre;
+      cont.appendChild(el);
+      const y=(alturaEn(m.u,m.v)-mn)/rango*relieve;
+      marcas.push({el, p:[(m.u-.5)*2, y+0.22, (m.v-.5)*2]});
+      setTimeout(()=>el.classList.add('vista'), 500+k*700);  // van saliendo
+    });
+    $('mapa-info').innerHTML=
+      `<b>${d.nombre}</b><br>LAT ${d.lat} · LON ${d.lon}<br>` +
+      `ALTITUD ${Math.round(d.altMin)} – ${Math.round(d.altMax)} m`;
+  }
+
+  // Fotos del lugar, ancladas a puntos 3D que orbitan con el terreno
+  function prepararFotos(d){
+    const cont=$('orbitas3d'); cont.innerHTML=''; fotos=[];
+    const lista=(d.fotos||[]).slice(0,4);
+    lista.forEach((f,k)=>{
+      const el=document.createElement('div');
+      el.className='foto3d';
+      el.innerHTML='<div class="cuadro"><img><em></em></div><span class="hilo"></span>';
+      el.querySelector('img').src=f.url;
+      el.querySelector('em').textContent=f.titulo||'';
+      cont.appendChild(el);
+      // repartidas alrededor del relieve, a distintas alturas
+      const ang=(k/lista.length)*Math.PI*2 + 0.7;
+      fotos.push({el, base:[Math.cos(ang)*1.55, 0.95+(k%2)*0.42, Math.sin(ang)*1.55],
+                  fase:k*1.6});
+      setTimeout(()=>el.classList.add('vista'), 900+k*850);
+    });
+  }
+
+  // Proyecta un punto 3D a la pantalla. Devuelve null si queda detras.
+  function proyectar(p,mvp,w,h){
+    const x=mvp[0]*p[0]+mvp[4]*p[1]+mvp[8]*p[2]+mvp[12];
+    const y=mvp[1]*p[0]+mvp[5]*p[1]+mvp[9]*p[2]+mvp[13];
+    const cw=mvp[3]*p[0]+mvp[7]*p[1]+mvp[11]*p[2]+mvp[15];
+    if(cw<=0.01) return null;
+    return {x:(x/cw*0.5+0.5)*w, y:(-y/cw*0.5+0.5)*h, w:cw};
+  }
+
+  function dibujar(t){
+    if(!gl){return;}
+    const w=cv.clientWidth||900, h=cv.clientHeight||520;
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+    gl.viewport(0,0,w,h);
+    gl.clearColor(0.016,0.039,0.086,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+
+    // Camara BAJA y oblicua: es lo que hace que se vean las montanas de
+    // perfil en vez de un mapa plano visto desde arriba.
+    const a=t*0.00013;                       // orbita lenta
+    const ojo=[Math.sin(a)*2.55, 0.92, Math.cos(a)*2.55];
+    const mvp=mult(perspectiva(0.80, w/h, 0.1, 50), mirar(ojo,[0,0.22,0],[0,1,0]));
+    ultimoMVP=mvp;
+
+    gl.useProgram(prog);
+    const pos=gl.getAttribLocation(prog,'aPos'), uvl=gl.getAttribLocation(prog,'aUV'),
+          nrl=gl.getAttribLocation(prog,'aNor');
+    gl.bindBuffer(gl.ARRAY_BUFFER,bufs.v); gl.enableVertexAttribArray(pos);
+    gl.vertexAttribPointer(pos,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,bufs.u); gl.enableVertexAttribArray(uvl);
+    gl.vertexAttribPointer(uvl,2,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,bufs.nr); gl.enableVertexAttribArray(nrl);
+    gl.vertexAttribPointer(nrl,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bufs.i);
+    gl.uniformMatrix4fv(gl.getUniformLocation(prog,'uMVP'),false,mvp);
+    gl.uniform1f(gl.getUniformLocation(prog,'uMaxAlt'),1.05);
+    gl.uniform1f(gl.getUniformLocation(prog,'uTiempo'),t*0.001);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.uniform1i(gl.getUniformLocation(prog,'uTex'),0);
+    gl.drawElements(gl.TRIANGLES,bufs.n,gl.UNSIGNED_SHORT,0);
+
+    // las etiquetas siguen al terreno mientras gira
+    for(const m of marcas){
+      const s=proyectar(m.p,mvp,w,h);
+      if(!s){ m.el.style.display='none'; continue; }
+      m.el.style.display='';
+      m.el.style.left=s.x+'px'; m.el.style.top=s.y+'px';
+    }
+
+    // las fotos orbitan con el terreno: escalan y se ordenan por profundidad
+    for(const f of fotos){
+      const p=[f.base[0], f.base[1]+Math.sin(t*0.0007+f.fase)*0.09, f.base[2]];
+      const s=proyectar(p,mvp,w,h);
+      if(!s){ f.el.style.display='none'; continue; }
+      f.el.style.display='';
+      const esc=Math.max(0.42,Math.min(1.25, 1.9/s.w));  // mas lejos = mas chica
+      f.el.style.left=s.x+'px'; f.el.style.top=s.y+'px';
+      f.el.style.transform=`translate(-50%,-50%) scale(${esc.toFixed(3)})`;
+      f.el.style.zIndex=String(1000-Math.round(s.w*100));
+      f.el.style.filter=`brightness(${(0.55+0.45*Math.min(1,1.6/s.w)).toFixed(2)})`;
+    }
+    anim=requestAnimationFrame(dibujar);
+  }
+
+  function detener(){ if(anim){cancelAnimationFrame(anim); anim=null;} }
+  return {cargar, detener};
+})();
+
+/* ================= VISOR ================= */
+const nucleo=$('nucleo'), visor=$('visor'), marco=$('marco'),
+      panelDatos=$('panel-datos'), galeria=$('galeria'), tarjetas=$('tarjetas'),
+      widgetClima=$('clima'), panelMapa=$('mapa'),
+      etiqueta=$('etiqueta');
+const PANELES=[marco,panelDatos,galeria,tarjetas,panelMapa];  // dentro del principal
+let temporizadorVisor=null, revelador=null;
+
+/* ---------- gestor de widgets ---------- */
+// Varios pueden estar abiertos a la vez; el dock refleja cuales.
+const WIDGETS={principal:$('w-principal'), chat:$('w-chat'),
+               clima:$('w-clima'), musica:$('w-musica')};
+
+function abrirWidget(n){
+  const w=WIDGETS[n]; if(!w) return false;
+  abrirVisor();
+  w.classList.add('on');
+  requestAnimationFrame(()=>w.classList.add('vista'));   // deja animar la entrada
+  if(n==='chat') visor.classList.add('con-chat');
+  sincronizarDock();
+  return true;
+}
+
+function cerrarWidget(n){
+  const w=WIDGETS[n]; if(!w) return false;
+  w.classList.remove('vista');
+  setTimeout(()=>{
+    w.classList.remove('on');
+    if(n==='chat') visor.classList.remove('con-chat');
+    if(n==='musica') $('musica-video').src='';           // corta el audio
+    if(n==='principal'){ Mapa.detener(); limpiarPrincipal(); }
+    sincronizarDock();
+    if(!algunWidgetAbierto()) programarCierre();
+  },420);
+  return true;
+}
+
+function algunWidgetAbierto(){
+  return Object.values(WIDGETS).some(w=>w.classList.contains('on'));
+}
+
+function sincronizarDock(){
+  document.querySelectorAll('#dock .dk').forEach(d=>{
+    const n=d.dataset.w;
+    if(WIDGETS[n]) d.classList.toggle('encendido', WIDGETS[n].classList.contains('on'));
+  });
+  $('dock').classList.toggle('visible', visor.classList.contains('activo'));
+}
+
+function limpiarPrincipal(){
+  clearInterval(revelador);
+  marco.innerHTML=''; galeria.innerHTML=''; tarjetas.innerHTML='';
+  PANELES.forEach(p=>p.classList.remove('on'));
+}
+
+function abrirVisor(){
+  nucleo.classList.add('esquina');     // el anillo viaja a la esquina
+  visor.classList.add('activo');
+  clearTimeout(temporizadorVisor);
+  sincronizarDock();
+}
+
+function hayContenido(){ return algunWidgetAbierto(); }
+
+function programarCierre(){
+  clearTimeout(temporizadorVisor);
+  temporizadorVisor=setTimeout(cerrarVisor, 7000);
+}
+
+function cerrarVisor(){
+  nucleo.classList.remove('esquina');  // vuelve al centro
+  visor.classList.remove('activo');
+  $('dock').classList.remove('visible');
+  setTimeout(()=>{
+    if(!visor.classList.contains('activo')){
+      Mapa.detener(); limpiarPrincipal();
+      Object.values(WIDGETS).forEach(w=>w.classList.remove('on','vista'));
+      visor.classList.remove('con-chat');
+      $('musica-video').src='';
+      etiqueta.textContent='';
+      sincronizarDock();
+    }
+  },600);
+}
+
+// Dentro del widget principal solo se ve un contenido a la vez
+function soloPanel(el){
+  if(el!==panelMapa) Mapa.detener();
+  PANELES.forEach(p=>{ if(p!==el) p.classList.remove('on'); });
+  if(el) el.classList.add('on');
+  abrirWidget('principal');
+}
+
+// Muestra imagen / galeria / tarjetas / clima / video / datos
+window.mostrarVisual=function(tipo,datos){
+  abrirVisor();
+
+  if(tipo==='imagen'){
+    marco.innerHTML='';
+    const img=document.createElement('img');
+    img.src=datos.url; marco.appendChild(img); soloPanel(marco);
+    etiqueta.textContent=(datos.titulo||'').toUpperCase()+
+      (datos.fuente?'  ·  '+datos.fuente.toUpperCase():'');
+  }
+  else if(tipo==='galeria'){
+    clearInterval(revelador);
+    galeria.innerHTML='';
+    const items=datos.items||[];
+    galeria.classList.toggle('dos', items.length<=4);
+    items.forEach((it,i)=>{
+      const d=document.createElement('div');
+      d.className='g-item';
+      d.innerHTML='<span class="esq e1"></span><span class="esq e2"></span>'+
+                  '<span class="num"></span><span class="scan"></span>'+
+                  '<span class="cap"></span>';
+      d.querySelector('.num').textContent=String(i+1).padStart(2,'0');
+      d.querySelector('.cap').textContent=it.titulo||'';
+      const im=document.createElement('img');
+      im.src=it.url; im.loading='eager';
+      d.insertBefore(im,d.firstChild);
+      galeria.appendChild(d);
+    });
+    soloPanel(galeria);
+    etiqueta.textContent=(datos.titulo||'GALERÍA').toUpperCase();
+
+    // Cada cuadro se inclina segun su lugar: forman una pared curva en 3D
+    const cols = items.length<=4 ? 2 : 3;
+    galeria.querySelectorAll('.g-item').forEach((d,k)=>{
+      const col=k%cols, fil=Math.floor(k/cols);
+      d.style.setProperty('--gy', ((col-(cols-1)/2) * -13).toFixed(1)+'deg');
+      d.style.setProperty('--gx', (fil===0 ? 4 : -4)+'deg');
+      d.style.animationDelay=(k*0.55)+'s';
+    });
+
+    // Se revelan de a una, al ritmo de la explicacion
+    let i=0;
+    const cajas=galeria.querySelectorAll('.g-item');
+    const revelar=()=>{
+      if(i>=cajas.length){ clearInterval(revelador); return; }
+      cajas[i++].classList.add('vista');
+    };
+    revelar();
+    revelador=setInterval(revelar, 1100);
+  }
+  else if(tipo==='tarjetas'){
+    tarjetas.innerHTML='';
+    (datos.items||[]).forEach((it,i)=>{
+      const d=document.createElement('div');
+      d.className='t-item';
+      d.style.animationDelay=(i*0.10)+'s';
+      const h=document.createElement('h3'); h.textContent=it.titulo||'';
+      const p=document.createElement('p');  p.textContent=it.texto||'';
+      if(it.titulo) d.appendChild(h);
+      d.appendChild(p); tarjetas.appendChild(d);
+    });
+    soloPanel(tarjetas);
+    etiqueta.textContent=(datos.titulo||'').toUpperCase();
+  }
+  else if(tipo==='mapa'){
+    soloPanel(panelMapa);
+    etiqueta.textContent='MAPA DE RELIEVE  ·  '+(datos.nombre||'');
+    Mapa.cargar(datos);
+  }
+  else if(tipo==='clima'){
+    widgetClima.querySelector('.ciudad').textContent=datos.ciudad||'';
+    widgetClima.querySelector('.grados').textContent=datos.temp||'--';
+    widgetClima.querySelector('.desc').textContent=datos.desc||'';
+    widgetClima.querySelector('.d-sens').textContent=datos.sensacion||'—';
+    widgetClima.querySelector('.d-hum').textContent=datos.humedad||'—';
+    widgetClima.querySelector('.d-vie').textContent=datos.viento||'—';
+    widgetClima.querySelector('.d-llu').textContent=datos.lluvia||'—';
+    widgetClima.classList.add('on');
+    abrirWidget('clima');            // widget propio: convive con los demas
+  }
+  else if(tipo==='video'){
+    // La musica va en su widget: puede sonar mientras se muestra otra cosa
+    $('musica-video').src='https://www.youtube.com/embed/'+datos.id+
+      '?autoplay=1&rel=0&modestbranding=1';
+    $('musica-titulo').textContent=datos.titulo||'';
+    abrirWidget('musica');
+  }
+  else if(tipo==='datos'){
+    panelDatos.querySelector('h2').textContent=(datos.titulo||'').toUpperCase();
+    panelDatos.querySelector('p').textContent=datos.contenido||'';
+    soloPanel(panelDatos);
+    etiqueta.textContent='DATOS';
+  }
+};
+
+/* ================= API DESDE PYTHON ================= */
+window.setEstado=function(e){
+  energiaObj=ENER[e]||.1;
+  $('estado-txt').textContent=ETIQ[e]||'';
+
+  // Solo se aparta cuando responde a un pedido de verdad. En el arranque y
+  // en los saludos ('iniciando' / 'saludando') se queda en el centro.
+  if(e==='pensando'||e==='hablando'){
+    abrirVisor();
+    abrirWidget('chat');   // el texto de lo que dice queda visible solo,
+                           // sin tener que abrir el panel a mano en el dock
+  } else if(e==='escuchando'||e==='dormido'){
+    // Mientras haya algo ilustrado en pantalla, el anillo se queda en la
+    // esquina para que se pueda mirar; si no, vuelve al centro.
+    clearTimeout(temporizadorVisor);
+    if(!hayContenido()) temporizadorVisor=setTimeout(cerrarVisor, 7000);
+  }
+};
+window.setNivel=function(v){ nivel=Math.max(0,Math.min(1,v)); };
+
+window.addLog=function(quien,texto){
+  if(quien==='tu') $('cmd').textContent='« '+texto+' »';
+  // Todo queda registrado en el widget de conversacion, este abierto o no
+  if(quien==='tu'||quien==='jarvis'){
+    const h=$('chat-hist');
+    const p=document.createElement('p');
+    p.className = quien==='tu' ? 'yo' : 'el';
+    p.textContent=texto;
+    h.appendChild(p);
+    while(h.children.length>40) h.removeChild(h.firstChild);
+    h.scrollTop=h.scrollHeight;
+  }
+};
+
+/* ---------- control de widgets desde Python ---------- */
+// Se guardan las funciones originales ANTES de publicarlas en window: al
+// declararlas arriba ya quedaron colgadas de window, y reasignarlas sin
+// copiarlas hacia que se llamaran a si mismas hasta desbordar la pila.
+const _abrirW = abrirWidget, _cerrarW = cerrarWidget;
+window.abrirWidget = function(n){ return _abrirW(n); };
+window.cerrarWidget = function(n){
+  if(n==='todos'){ Object.keys(WIDGETS).forEach(k=>_cerrarW(k)); return true; }
+  return _cerrarW(n);
+};
+window.estadoWidgets=function(){
+  return Object.keys(WIDGETS).filter(n=>WIDGETS[n].classList.contains('on')).join(',');
+};
+
+// Limpia la pantalla (por ejemplo al empezar un pedido nuevo)
+window.limpiarVisual=function(){
+  clearInterval(revelador);
+  limpiarPrincipal();
+  etiqueta.textContent='';
+};
+// Compatibilidad con la version de paneles (aca no muestran nada)
+window.setStats=function(){};
+window.setMonitor=function(){};
+window.setClima=function(){};
+window.setInfo=function(){};
+
+/* ================= DOCK ================= */
+$('dock').style.pointerEvents='auto';
+document.querySelectorAll('#dock .dk').forEach(d=>{
+  d.addEventListener('click',()=>{
+    const n=d.dataset.w;
+    if(n==='mic'){
+      if(window.pywebview) window.pywebview.api.escuchar_ya();
+      $('cmd').textContent='Escuchando — hable ahora...';
+      return;
+    }
+    if(WIDGETS[n]) (WIDGETS[n].classList.contains('on')?cerrarWidget:abrirWidget)(n);
+  });
+});
+
+/* ================= ATAJOS ================= */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&window.pywebview) window.pywebview.api.salir();
+  if(e.code==='Space'&&window.pywebview){
+    e.preventDefault();
+    window.pywebview.api.escuchar_ya();
+    $('cmd').textContent='Escuchando — hable ahora...';
+  }
+});
+</script>
+</body>
+</html>

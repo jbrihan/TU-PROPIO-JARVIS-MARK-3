@@ -1,0 +1,26 @@
+# --- Cerebro (IA) ---
+anthropic>=0.40.0
+
+# --- Escuchar (voz -> texto) ---
+SpeechRecognition>=3.10.0
+sounddevice>=0.5.0          # microfono (compatible con Python 3.14)
+numpy>=1.26.0              # analisis del audio
+
+# --- Hablar (texto -> voz) ---
+pywin32>=306                # voz GRATIS y offline (SAPI de Windows, estable)
+elevenlabs>=2.0.0           # voz britanica realista estilo Jarvis (opcional)
+# El audio se reproduce con MCI de Windows (nativo), no hace falta pygame.
+
+# --- Utilidades / poderes ---
+python-dotenv>=1.0.0        # cargar la API key desde .env
+requests>=2.31.0           # buscar en internet
+psutil>=5.9.0              # datos del sistema y control de ventanas
+
+# --- Vision (que Jarvis mire la pantalla y la camara) ---
+pillow>=10.0.0            # captura de pantalla
+opencv-python>=4.9.0      # camara web (solo si vas a usar "mira por la camara")
+
+# La interfaz (esfera azul) usa tkinter, que ya viene con Python.
+
+# --- Interfaz web ---
+pywebview>=6.0

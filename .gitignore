@@ -1,0 +1,22 @@
+# Claves y datos personales: NUNCA subir
+.env
+.env.*
+!.env.example
+memoria.json
+agenda.json
+*.log
+cache_voz/
+
+# Archivos generados o temporales
+__pycache__/
+*.pyc
+*.mp3
+
+# Pruebas viejas y material de referencia
+_versiones_anteriores/
+_rainmeter_arranque_desactivado/
+web/assets/
+web/index.html
+web/index_anterior.html
+web/mark1_holograma.html
+web/mark1_reactor.html
