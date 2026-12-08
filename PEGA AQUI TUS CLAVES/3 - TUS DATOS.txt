@@ -1,0 +1,7 @@
+# TUS DATOS
+
+NOMBRE=
+
+CIUDAD=
+
+PAIS=

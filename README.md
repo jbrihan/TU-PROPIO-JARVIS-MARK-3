@@ -26,7 +26,7 @@ Abrí la carpeta **`PEGA AQUI TUS CLAVES`**. Cada archivo explica sus pasos:
 |---------|----------|
 | `1 - AQUI VA TU API DE CLAUDE.txt` | El cerebro (obligatorio) |
 | `2 - AQUI VA LA VOZ.txt` | La voz de Jarvis ya viene elegida; solo pegá tu clave de Fish Audio (sin ella usa la de Windows) |
-| `3 - AQUI VA TU NOMBRE Y CIUDAD.txt` | Cómo te llama y de qué ciudad te da el clima (opcional) |
+| `3 - TUS DATOS.txt` | Cómo te llama y de qué ciudad te da el clima (opcional) |
 
 ⚠️ No compartas ni subas esos archivos con tus claves puestas.
 
