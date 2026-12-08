@@ -1,5 +1,5 @@
 """
-MEMORIA PERMANENTE de MARK 1.
+MEMORIA PERMANENTE de MARK 3.
 
 Guarda datos del usuario en memoria.json (nombre, proyectos, gustos, metas).
 Sobrevive a los reinicios: lo que aprende hoy lo recuerda manana.

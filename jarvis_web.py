@@ -1,5 +1,5 @@
 """
-J.A.R.V.I.S (MARK 2) - interfaz web (HTML + WebGL) con el cerebro y la voz en Python.
+J.A.R.V.I.S (MARK 3) - interfaz web (HTML + WebGL) con el cerebro y la voz en Python.
 
 La capa visual corre en el motor de Edge (Chromium) dentro de una ventana de
 escritorio, asi se pueden usar shaders, bloom y tipografias reales. La logica
@@ -99,7 +99,7 @@ def saludo_por_hora() -> str:
 
 def saludo_completo() -> tuple:
     """Las tres partes del saludo de pelicula (se dispara con clap-clap o
-    diciendo solo 'Jarvis' / 'Mark uno' sin ningun pedido)."""
+    diciendo solo 'Jarvis' / 'Mark tres' sin ningun pedido)."""
     return (saludo_por_hora(),
             random.choice(FRASES_MOTIVADORAS),
             random.choice(PREGUNTAS_FINALES))
@@ -193,13 +193,13 @@ class MarkUno:
         if en_ventana:
             # Modo ventana: para usarlo encima de un escritorio Rainmeter.
             self.ventana = webview.create_window(
-                "J.A.R.V.I.S — MARK 2", RUTA_HTML, js_api=self.puente,
+                "J.A.R.V.I.S — MARK 3", RUTA_HTML, js_api=self.puente,
                 width=1180, height=720, background_color="#01030a",
                 frameless=True, easy_drag=True, on_top=True,
             )
         else:
             self.ventana = webview.create_window(
-                "J.A.R.V.I.S — MARK 2", RUTA_HTML, js_api=self.puente,
+                "J.A.R.V.I.S — MARK 3", RUTA_HTML, js_api=self.puente,
                 fullscreen=True, background_color="#01030a", frameless=True,
             )
         self.puente._ventana = self.ventana
@@ -424,7 +424,7 @@ class MarkUno:
             self._voz_detalle = f"{detalle} · cerebro {modo}"
             self.log("sys", f"Sistema iniciado — voz {detalle}, cerebro {modo}")
             if REQUIERE_ACTIVACION:
-                self.log("sys", "Deci 'Mark uno' o 'Jarvis' para activarme.")
+                self.log("sys", "Deci 'Mark tres' o 'Jarvis' para activarme.")
 
             self.estado("saludando")
             log("reproduciendo saludo...")
@@ -507,7 +507,7 @@ class MarkUno:
                     pedido = resto
 
                 if not pedido:
-                    # Dijo solo 'Jarvis' / 'Mark uno', sin pedido.
+                    # Dijo solo 'Jarvis' / 'Mark tres', sin pedido.
                     self.estado("saludando")
                     if time.time() < conversacion_hasta:
                         # Ya estaban conversando: basta un reconocimiento corto
@@ -612,7 +612,7 @@ class MarkUno:
 
     def arrancar(self):
         limpiar()
-        log("JARVIS MARK 2 arrancando")
+        log("JARVIS MARK 3 arrancando")
 
         def al_iniciar():
             threading.Thread(target=self.hilo_datos, daemon=True).start()

@@ -1,8 +1,8 @@
 """
-Diagnostico del microfono de MARK 1.
+Diagnostico del microfono de MARK 3.
 
 Mide el ruido de fondo y el nivel real de tu voz, calcula el umbral correcto
-y lo guarda en el .env. Sirve cuando MARK 1 no reacciona a lo que decis.
+y lo guarda en el .env. Sirve cuando MARK 3 no reacciona a lo que decis.
 
 Ejecutar: doble clic en "PROBAR MICROFONO.bat"
 """
@@ -63,7 +63,7 @@ def guardar_env(clave, valor):
 
 def main():
     print("=" * 58)
-    print("   DIAGNOSTICO DEL MICROFONO - MARK 1")
+    print("   DIAGNOSTICO DEL MICROFONO - MARK 3")
     print("=" * 58)
     print()
 
@@ -83,8 +83,8 @@ def main():
     print()
 
     # --- 2. Voz ---
-    print("  PASO 2 de 2: habla normal, como le hablarias a MARK 1.")
-    print('  Deci por ejemplo: "Mark uno, que hora es"')
+    print("  PASO 2 de 2: habla normal, como le hablarias a MARK 3.")
+    print('  Deci por ejemplo: "Mark tres, que hora es"')
     input("  Presiona ENTER y empeza a hablar: ")
     datos, voz, pico_voz = grabar(5, mostrar=True)
     print(f"  -> tu voz: rms={voz:.0f}  pico={pico_voz:.0f}")
@@ -118,7 +118,7 @@ def main():
             print(f"  -> ACTIVACION DETECTADA. Pedido: \"{resto}\"")
         else:
             print("  -> No dijiste la palabra de activacion")
-            print('     (deci "Mark uno" o "Jarvis" al principio)')
+            print('     (deci "Mark tres" o "Jarvis" al principio)')
     except sr.UnknownValueError:
         print("  -> No se entendio lo que dijiste (habla mas claro o mas cerca)")
     except Exception as e:
@@ -126,10 +126,10 @@ def main():
 
     print()
     print("-" * 58)
-    r = input("  Guardar este umbral para MARK 1? (s/n): ").strip().lower()
+    r = input("  Guardar este umbral para MARK 3? (s/n): ").strip().lower()
     if r.startswith("s"):
         guardar_env("UMBRAL_VOZ", f"{umbral:.0f}")
-        print("  [OK] Guardado. Cerra y volve a abrir MARK 1.")
+        print("  [OK] Guardado. Cerra y volve a abrir MARK 3.")
     else:
         print("  No se guardo nada.")
 

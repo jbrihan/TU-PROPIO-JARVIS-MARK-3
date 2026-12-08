@@ -1,7 +1,7 @@
 """
 BUSQUEDA DE MATERIAL VISUAL para el visor de JARVIS.
 
-Encuentra imagenes y videos para ilustrar lo que MARK 2 esta diciendo.
+Encuentra imagenes y videos para ilustrar lo que MARK 3 esta diciendo.
 Solo busca y devuelve URLs: quien los muestra es la interfaz.
 """
 import re
@@ -74,7 +74,7 @@ def _commons_varias(consulta: str, limite: int = 8) -> list:
             "action": "query", "generator": "search", "gsrsearch": consulta,
             "gsrnamespace": 6, "gsrlimit": limite, "prop": "imageinfo",
             "iiprop": "url", "iiurlwidth": 1000, "format": "json",
-        }, headers={"User-Agent": "MARK2/1.0 (asistente personal)"}, timeout=12)
+        }, headers={"User-Agent": "MARK3/1.0 (asistente personal)"}, timeout=12)
         paginas = (r.json().get("query") or {}).get("pages", {})
         # 'index' conserva el orden de relevancia que devolvio el buscador
         ordenadas = sorted(paginas.values(), key=lambda p: p.get("index", 99))

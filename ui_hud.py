@@ -1,5 +1,5 @@
 """
-INTERFAZ HUD "MARK 1" - panel completo estilo Iron Man.
+INTERFAZ HUD "MARK 3" - panel completo estilo Iron Man.
 
 Render de alta calidad: todo se dibuja con campos de distancia sobre buffers
 numpy (antialiasing real + glow), no con lineas planas de tkinter.
@@ -48,7 +48,7 @@ def at(f, color=AZUL_HEX):
 class JarvisHUD:
     def __init__(self, pantalla_completa=True):
         self.root = tk.Tk()
-        self.root.title("MARK 1")
+        self.root.title("MARK 3")
         self.root.configure(bg=FONDO)
         if pantalla_completa:
             self.root.attributes("-fullscreen", True)
@@ -242,7 +242,7 @@ class JarvisHUD:
                     self.brillo_obj = BRILLO.get(dato, 0.6)
                 elif tipo == "log":
                     quien, msg = dato
-                    pre = {"tu": "TU", "jarvis": "MARK 1", "sys": "SIS"}[quien]
+                    pre = {"tu": "TU", "jarvis": "MARK 3", "sys": "SIS"}[quien]
                     for tr in self._partir(msg, 150):
                         self.log_lineas.append((pre, tr))
                     self.log_lineas = self.log_lineas[-5:]
@@ -435,7 +435,7 @@ class JarvisHUD:
                       fill=at(0.7), font=("Consolas", 9, "bold"), tags="anim")
         y = y1 + 42
         for pre, linea in self.log_lineas:
-            b = 0.95 if pre == "MARK 1" else (0.75 if pre == "TU" else 0.42)
+            b = 0.95 if pre == "MARK 3" else (0.75 if pre == "TU" else 0.42)
             c.create_text(x1 + 26, y, anchor="w", text=f"{pre:>6} > {linea}",
                           fill=at(b), font=("Consolas", 11), tags="anim")
             y += 20

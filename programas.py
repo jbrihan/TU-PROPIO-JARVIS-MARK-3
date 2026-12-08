@@ -1,5 +1,5 @@
 """
-LANZADOR DE PROGRAMAS Y JUEGOS de MARK 2.
+LANZADOR DE PROGRAMAS Y JUEGOS de MARK 3.
 
 `abrir_programa` resuelve el nombre hablado ('steam', 'photoshop', 'dota',
 'fl studio') a algo ejecutable, buscando en este orden:

@@ -41,9 +41,10 @@ VARIANTES_ACTIVACION = (
 )
 PARECIDO_MINIMO = 0.72   # 0 a 1. Bajalo si aun no te reconoce; subilo si se activa solo.
 
-# Frases de activacion de dos palabras ("Mark uno"). Van aparte porque hay que
+# Frases de activacion de dos palabras ("Mark tres"). Van aparte porque hay que
 # buscarlas en la frase completa, no palabra por palabra.
 FRASES_ACTIVACION = (
+    "mark tres", "mark 3", "mark three", "marc tres", "marktres",
     "mark uno", "mark 1", "marc uno", "mark one", "marcuno", "markuno",
     "mar uno", "marca uno", "march uno", "mark unos", "marcos uno",
 )

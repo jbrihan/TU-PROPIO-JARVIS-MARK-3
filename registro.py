@@ -1,5 +1,5 @@
 """
-Registro de diagnostico de MARK 1.
+Registro de diagnostico de MARK 3.
 
 Como la aplicacion corre sin consola (pythonw), no hay donde ver los mensajes.
 Este modulo los guarda en mark1.log, dentro de la carpeta de Jarvis.
@@ -36,7 +36,7 @@ def limpiar():
     _inicio = time.time()
     try:
         with open(RUTA, "w", encoding="utf-8") as f:
-            f.write(f"=== MARK 1 — registro iniciado "
+            f.write(f"=== MARK 3 — registro iniciado "
                     f"{time.strftime('%Y-%m-%d %H:%M:%S')} ===\n")
     except Exception:
         pass

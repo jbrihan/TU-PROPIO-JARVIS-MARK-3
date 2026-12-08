@@ -1,5 +1,5 @@
 """
-MAPAS DE RELIEVE 3D para MARK 2.
+MAPAS DE RELIEVE 3D para MARK 3.
 
 Busca un lugar, descarga su elevacion real y su mapa, y devuelve todo listo
 para que la interfaz lo dibuje en tres dimensiones.
@@ -18,7 +18,7 @@ import math
 
 import requests
 
-CAB = {"User-Agent": "MARK2-asistente/1.0 (proyecto personal)"}
+CAB = {"User-Agent": "MARK3-asistente/1.0 (proyecto personal)"}
 ZOOM = 10          # 10 = una region amplia con relieve bien visible
 LADO = 2           # bloque de 2x2 tiles
 

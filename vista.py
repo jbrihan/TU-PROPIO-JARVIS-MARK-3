@@ -1,5 +1,5 @@
 """
-LOS OJOS de MARK 2.
+LOS OJOS de MARK 3.
 
 Capturan la pantalla y la webcam y las devuelven como JPEG en base64, listas
 para mandarselas a Claude (que interpreta imagenes). Quien las mira y las

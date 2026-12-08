@@ -11,7 +11,7 @@ import threading
 from dotenv import load_dotenv
 load_dotenv()
 
-# Interfaz a usar: "hud" = panel MARK 1 completo | "esfera" = solo la esfera
+# Interfaz a usar: "hud" = panel MARK 3 completo | "esfera" = solo la esfera
 INTERFAZ = "hud"
 
 from ui_hud import JarvisHUD

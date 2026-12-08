@@ -1,5 +1,5 @@
 """
-AGENDA Y HABITOS de MARK 1.
+AGENDA Y HABITOS de MARK 3.
 
 Tareas con fecha/hora, habitos diarios con racha, y recordatorios hablados.
 Todo se guarda en agenda.json (local, sobrevive a los reinicios).

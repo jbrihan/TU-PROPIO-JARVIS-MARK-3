@@ -22,7 +22,7 @@ MAX_FRASE = 15           # seg maximo de una frase
 ESPERA_INICIO = 8        # seg esperando a que empieces a hablar
 UMBRAL_MINIMO = 45       # piso del umbral de voz (bajalo si no te detecta)
 
-# --- Interrumpir a MARK 2 mientras habla ---
+# --- Interrumpir a MARK 3 mientras habla ---
 # Si usas PARLANTES (o grabas video con el audio al aire), el microfono lo
 # escucha a el y puede cortarse solo. Con auriculares funciona perfecto.
 # Poner INTERRUPCION_ACTIVA = False para desactivarlo del todo.
@@ -31,7 +31,7 @@ INTERRUPCION_FACTOR = 6.0     # cuanto mas fuerte que el ambiente hay que hablar
 INTERRUPCION_BLOQUES = 5      # bloques seguidos (0.1s c/u) de voz sostenida
 INTERRUPCION_GRACIA = 1.8     # seg iniciales en los que no se puede interrumpir
 
-# Deteccion de doble aplauso (clap-clap): despierta a MARK 1 sin hablar.
+# Deteccion de doble aplauso (clap-clap): despierta a MARK 3 sin hablar.
 PALMADA = "__PALMADA__"  # valor especial que devuelve listen() al detectarla
 
 
@@ -150,7 +150,7 @@ class Ears:
                              gracia=INTERRUPCION_GRACIA):
         """Escucha MIENTRAS MARK habla y avisa si el usuario lo interrumpe.
 
-        Con parlantes (o al grabar video) el microfono OYE A MARK 2, y sin
+        Con parlantes (o al grabar video) el microfono OYE A MARK 3, y sin
         cuidado se corta a si mismo. Por eso: umbral muy por encima del
         normal, voz sostenida durante medio segundo, y un periodo de gracia
         inicial en el que no se acepta ninguna interrupcion.

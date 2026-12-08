@@ -353,7 +353,7 @@ def _fuente_web(c: str):
 
 
 def buscar_informacion(consulta: str) -> str:
-    """Busca en varias fuentes y devuelve material para que MARK 2 lo explique.
+    """Busca en varias fuentes y devuelve material para que MARK 3 lo explique.
 
     Combina Wikipedia (enciclopedico), la respuesta rapida de DuckDuckGo y
     fragmentos de resultados web (para datos de hoy: precios, noticias,
@@ -392,7 +392,7 @@ def buscar_informacion(consulta: str) -> str:
 def _en_segundo_plano(buscar, consulta, tipo):
     """Busca el material y lo muestra SIN hacer esperar a la respuesta.
 
-    Si se buscara aqui mismo, MARK 2 se quedaria callado 1 o 2 segundos
+    Si se buscara aqui mismo, MARK 3 se quedaria callado 1 o 2 segundos
     mientras la imagen viaja por internet. Asi habla ya, y lo visual aparece
     cuando esta listo.
     """
@@ -406,13 +406,13 @@ def _en_segundo_plano(buscar, consulta, tipo):
 
 
 def mostrar_imagen(consulta: str) -> str:
-    """Busca una imagen y la muestra en la pantalla de MARK 2."""
+    """Busca una imagen y la muestra en la pantalla de MARK 3."""
     _en_segundo_plano(visual.buscar_imagen, consulta, "imagen")
     return f"Listo, mostrando '{consulta}' en pantalla. Sigue hablando."
 
 
 def mostrar_video(busqueda: str) -> str:
-    """Busca un video y lo reproduce DENTRO de la pantalla de MARK 2."""
+    """Busca un video y lo reproduce DENTRO de la pantalla de MARK 3."""
     _en_segundo_plano(visual.buscar_video, busqueda, "video")
     return f"Listo, reproduciendo '{busqueda}' en pantalla. Sigue hablando."
 
@@ -797,7 +797,7 @@ TOOLS = [
     {
         "name": "mostrar_video",
         "description": "Reproduce un video de YouTube DENTRO de la pantalla "
-                       "de MARK 2. Usalo cuando el usuario pide ver un video "
+                       "de MARK 3. Usalo cuando el usuario pide ver un video "
                        "en la pantalla, o cuando un video ilustra mejor lo "
                        "que explicas. Para poner musica normal usa "
                        "poner_musica (ventana aparte), NO esto.",
@@ -810,7 +810,7 @@ TOOLS = [
     },
     {
         "name": "mostrar_imagen",
-        "description": "Muestra una imagen en la pantalla de MARK 2 para "
+        "description": "Muestra una imagen en la pantalla de MARK 3 para "
                        "ILUSTRAR lo que estas diciendo. Usalo generosamente: "
                        "si hablas de una persona, un lugar, un animal, un "
                        "objeto o un concepto visual, muestra su imagen "
@@ -989,7 +989,7 @@ TOOLS = [
                        "proyectos, gustos, metas, fechas importantes) o pida "
                        "explicitamente que recuerdes algo. Redacta el dato "
                        "completo y claro, por ejemplo: 'Su canal de TikTok "
-                       "trata sobre construir a MARK 1'.",
+                       "trata sobre construir a MARK 3'.",
         "input_schema": {
             "type": "object",
             "properties": {"dato": {"type": "string",
@@ -1019,7 +1019,7 @@ TOOLS = [
             "properties": {
                 "texto": {"type": "string", "description": "Que hay que hacer"},
                 "fecha": {"type": "string", "description": "YYYY-MM-DD, opcional"},
-                "hora": {"type": "string", "description": "HH:MM en 24h, opcional. Si tiene hora, MARK 1 lo recordara por voz."},
+                "hora": {"type": "string", "description": "HH:MM en 24h, opcional. Si tiene hora, MARK 3 lo recordara por voz."},
             },
             "required": ["texto"],
         },
@@ -1055,7 +1055,7 @@ TOOLS = [
     {
         "name": "crear_habito",
         "description": "Crea un habito DIARIO del usuario (ej. gimnasio, leer, "
-                       "grabar video). Con hora, MARK 1 se lo recuerda por voz "
+                       "grabar video). Con hora, MARK 3 se lo recuerda por voz "
                        "cada dia hasta que lo cumpla.",
         "input_schema": {
             "type": "object",

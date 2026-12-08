@@ -1,5 +1,5 @@
 """
-CONTROL DE VENTANAS de MARK 2.
+CONTROL DE VENTANAS de MARK 3.
 
 Minimiza, maximiza, restaura, cierra o trae al frente ventanas de Windows,
 buscandolas por el nombre de la app o del titulo (con tolerancia a como lo

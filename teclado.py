@@ -1,5 +1,5 @@
 """
-TECLADO y MOUSE de MARK 2.
+TECLADO y MOUSE de MARK 3.
 
 Deja que Jarvis escriba texto, pulse combinaciones de teclas y maneje el mouse,
 como si el usuario lo hiciera. Usa SendInput / mouse_event de Windows por
