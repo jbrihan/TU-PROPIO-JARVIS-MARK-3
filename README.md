@@ -26,6 +26,7 @@ Abrí la carpeta **`PEGA AQUI TUS CLAVES`**. Cada archivo explica sus pasos:
 |---------|----------|
 | `1 - AQUI VA TU API DE CLAUDE.txt` | El cerebro (obligatorio) |
 | `2 - AQUI VA LA VOZ.txt` | La voz de Jarvis ya viene elegida; solo pegá tu clave de Fish Audio (sin ella usa la de Windows) |
+| `3 - AQUI VA TU NOMBRE Y CIUDAD.txt` | Cómo te llama y de qué ciudad te da el clima (opcional) |
 
 ⚠️ No compartas ni subas esos archivos con tus claves puestas.
 
@@ -63,6 +64,6 @@ Todo poder nuevo son 3 pasos en `tools.py`:
 
 ## ⚙️ Tus datos
 
-Copia `.env.example` como `.env` y completa tu clave, tu nombre y tu ciudad.
+Escribe tu nombre y ciudad en el archivo 3 de `PEGA AQUI TUS CLAVES`.
 La interfaz principal se abre con `python jarvis_web.py` (requiere además `pip install pywebview`).
 Solo funciona en Windows.
