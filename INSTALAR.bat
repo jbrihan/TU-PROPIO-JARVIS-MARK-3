@@ -17,7 +17,7 @@ echo.
 echo  LISTO. Jarvis quedo instalado.
 echo.
 echo  Ahora pega tus claves en la carpeta que se va a abrir
-echo  y despues abre "MARK 3 (con consola).bat".
+echo  y despues abre JARVIS (el del circulo azul).
 echo.
 start "" "PEGA AQUI TUS CLAVES"
 goto fin

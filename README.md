@@ -25,8 +25,10 @@ Abrí la carpeta **`PEGA AQUI TUS CLAVES`**. Cada archivo explica sus pasos:
 
 ## ▶️ Usar Jarvis
 
-Doble clic en **`MARK 3 (con consola).bat`**.
+Doble clic en **`JARVIS`** (el del círculo azul). Abre la interfaz directo, sin ventana negra.
 
+- La primera vez, Windows puede decir *"Windows protegió su PC"* porque el programa no está firmado: tocá **Más información** → **Ejecutar de todas formas**. Su código está en `lanzador/JARVIS.cs`.
+- Si algo falla, abrí **`MARK 3 (con consola).bat`** para ver el error.
 - Esperá a que diga *"Sistemas en línea"*.
 - Deci **"Jarvis, ..."** seguido de tu pedido. Ejemplos:
   - *"Jarvis, ¿qué hora es?"*
@@ -58,5 +60,4 @@ Todo poder nuevo son 3 pasos en `tools.py`:
 ## ⚙️ Tus datos
 
 Escribe tu nombre y ciudad en el archivo 3 de `PEGA AQUI TUS CLAVES`.
-La interfaz principal se abre con `python jarvis_web.py` (requiere además `pip install pywebview`).
 Solo funciona en Windows.
